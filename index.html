@@ -122,6 +122,7 @@ html{scroll-behavior:smooth}
 .ls-scrolled .ls-navin{padding-top:10px!important;padding-bottom:10px!important}
 .ls-progress{transform-origin:left;transition:transform .1s linear}
 .ls-white{filter:brightness(0) invert(1)}
+.ls-short p{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .ls-menu{display:none;position:relative}
 .ls-menu summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:12px;border:1px solid #D5E0E8;color:#001E40}
 .ls-menu summary::-webkit-details-marker{display:none}
@@ -679,6 +680,30 @@ window.addEventListener('scroll',onScroll,{passive:true}); onScroll();
 var els=document.querySelectorAll('.ls-reveal,.ls-reveal2,.ls-reveal3,.ls-drawin');
 if('IntersectionObserver' in window){var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('ls-in');io.unobserve(e.target);}});},{rootMargin:'0px 0px -8% 0px'});
   els.forEach(function(el){io.observe(el)});} else {els.forEach(function(el){el.classList.add('ls-in')});}
+
+// live Shorts list: shorts.json is refreshed every 3 hours by a GitHub Action
+(function(){
+  var rail=document.querySelector('.ls-rail'); if(!rail||!window.fetch) return;
+  var IG={'wKjjOk8OKyg':null,'F8SpvkaI4bU':'DgztYWayu3p','BuUxg44rEWU':'DgxIT5vySJI','cx2n4DyKY-4':'DguiY8nyMam','ISpHCR5RcUc':'Dgr6mchywOb','bQY7creMgrw':'DgpipIHBsDy','MoL2G6livwc':'DgmzROrB1CO','sTe_pbCvir4':'DgkZ9toSwNd','Xlz48HaoxDE':'DghrqQeBb5h','5kcywinjw4Q':'DgfGYERzfOt','bZpgQvvM1x8':'Dgcgu61y_5H'};
+  var FIX={'cx2n4DyKY-4':'DAY 7'};
+  function esc(x){return String(x).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+  function card(v){
+    if(!v||!/^[A-Za-z0-9_-]{11}$/.test(v.id)) return '';
+    var yt='https://www.youtube.com/shorts/'+v.id, ig=IG[v.id]?'https://www.instagram.com/reel/'+IG[v.id]+'/':'https://www.instagram.com/lokasevaa/', t=esc(v.title||''), tag=esc(FIX[v.id]||v.tag||'NEW');
+    return '<div class="ls-short" style="flex: 0 0 236px; scroll-snap-align: start; display: flex; flex-direction: column; gap: 12px;">'+
+      '<a href="'+yt+'" target="_blank" rel="noopener" class="ls-sthumb" aria-label="Watch on YouTube: '+t+'" style="position: relative; display: block; aspect-ratio: 9 / 16; border-radius: 22px; overflow: hidden; background: #001E40; box-shadow: 0 14px 34px rgba(0,30,64,.18);">'+
+      '<img src="https://i.ytimg.com/vi/'+v.id+'/oar2.jpg" alt="" loading="lazy" class="ls-simg" style="width: 100%; height: 100%; object-fit: cover; display: block;">'+
+      '<span style="position: absolute; left: 12px; top: 12px; font-family: Poppins, sans-serif; font-size: 11px; font-weight: 700; letter-spacing: .08em; color: #001E40; background: #FF7049; padding: 5px 9px; border-radius: 8px;">'+tag+'</span>'+
+      '<span class="ls-splay" style="position: absolute; left: 50%; top: 50%; width: 58px; height: 58px; margin: -29px 0 0 -29px; border-radius: 50%; background: rgba(255,112,73,.95); color: #001E40; display: flex; align-items: center; justify-content: center;"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><polygon points="7 4 20 12 7 20"></polygon></svg></span></a>'+
+      '<p style="margin: 0; font-family: Poppins, sans-serif; font-size: 15px; line-height: 1.4; font-weight: 600; color: #001E40;">'+t+'</p>'+
+      '<div style="display: flex; gap: 14px; font-size: 13px; font-weight: 600;"><a href="'+yt+'" target="_blank" rel="noopener" class="ls-ulink" style="color: #C2492A;">YouTube</a><a href="'+ig+'" target="_blank" rel="noopener" class="ls-ulink" style="color: #04747E;">Instagram</a></div></div>';
+  }
+  function show(d){ if(d&&d.shorts&&d.shorts.length){ var h=d.shorts.map(card).join(''); if(h) rail.innerHTML=h; } }
+  var raw='https://raw.githubusercontent.com/labsutilitarian/lokaseva-website/main/shorts.json?t='+Math.floor(Date.now()/600000);
+  fetch(raw).then(function(r){if(!r.ok)throw 0;return r.json();})
+    .catch(function(){return fetch('shorts.json').then(function(r){if(!r.ok)throw 0;return r.json();});})
+    .then(show).catch(function(){});
+})();
 // phone menu closes after a tap
 document.querySelectorAll('.ls-menu nav a').forEach(function(a){a.addEventListener('click',function(){a.closest('details').removeAttribute('open');});});
 })();
