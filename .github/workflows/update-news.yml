@@ -1,0 +1,134 @@
+name: Update News
+
+# Every hour, read the public headline feeds of several Indian news outlets,
+# keep recent stories about Parliament, courts, elections, parties and rights,
+# and save them to news.json. The website's teal strip reads that file.
+on:
+  schedule:
+    - cron: "47 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-news
+  cancel-in-progress: false
+
+jobs:
+  news:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Read the news feeds
+        run: |
+          python3 - <<'PY'
+          import json, re, time, html, urllib.request, email.utils
+          import xml.etree.ElementTree as ET
+
+          FEEDS = [
+              ("The Hindu", "https://www.thehindu.com/news/national/feeder/default.rss", False),
+              ("Indian Express", "https://indianexpress.com/section/political-pulse/feed/", False),
+              ("Indian Express", "https://indianexpress.com/section/india/feed/", False),
+              ("Hindustan Times", "https://www.hindustantimes.com/feeds/rss/india-news/rssfeed.xml", False),
+              ("NDTV", "https://feeds.feedburner.com/ndtvnews-india-news", False),
+              ("India Today", "https://www.indiatoday.in/rss/1206514", False),
+              ("Times of India", "https://timesofindia.indiatimes.com/rssfeeds/-2128936835.cms", False),
+              ("LiveLaw", "https://www.livelaw.in/category/top-stories/google_feeds.xml", True),
+              ("Bar & Bench", "https://www.barandbench.com/feed", True),
+          ]
+          KEEP = re.compile(r"\b(constitution\w*|parliament\w*|lok sabha|rajya sabha|speaker|supreme court|high court|cji|"
+                            r"election\w*|poll(s|ing)?|voter\w*|ballot|evm|delimitation|census|assembly|bill|ordinance|"
+                            r"amendment|fundamental|rights?|article \d+|governor|president murmu|chief minister|cm\b|"
+                            r"minister\w*|cabinet|mps?|mlas?|bjp|congress|aap|tmc|dmk|aiadmk|samajwadi|bsp|jd\(u\)|jdu|rjd|"
+                            r"shiv sena|ncp|cpi\(?m?\)?|tdp|ysrcp|brs|bjd|nda|india bloc|opposition|panchayat|reservation|"
+                            r"quota|rti|citizenship|federal\w*|judiciary|judge|bench|petition|verdict)\b", re.I)
+          SKIP = re.compile(r"\b(opinion|editorial|op-ed|horoscope|quiz|live updates?|in pics|photos|watch:|video:|cricket|"
+                            r"ipl|bollywood|box office|recipe|pakistan|bangladesh|nepal|sri lanka)\b", re.I)
+          MAX_AGE = 36 * 3600
+          PER_OUTLET = 2
+          TOTAL = 14
+
+
+          def fetch(url):
+              req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (LokSeva headline ticker; +https://lokaseva.com)"})
+              with urllib.request.urlopen(req, timeout=25) as r:
+                  return r.read()
+
+
+          def when(s):
+              try:
+                  return int(email.utils.parsedate_to_datetime(s.strip()).timestamp())
+              except Exception:
+                  return 0
+
+
+          def clean(t):
+              t = html.unescape(re.sub(r"<[^>]+>", "", t or "")).replace(" ", " ")
+              t = re.sub(r"\s+", " ", t).strip()
+              return t if len(t) <= 120 else t[:117].rsplit(" ", 1)[0] + "…"
+
+
+          now = int(time.time())
+          pools, seen = {}, set()
+          for src, url, legal in FEEDS:
+              try:
+                  root = ET.fromstring(fetch(url))
+              except Exception as e:
+                  print("skip", src, url, e)
+                  continue
+              for it in root.iter("item"):
+                  t = clean(it.findtext("title"))
+                  u = (it.findtext("link") or "").strip()
+                  d = when(it.findtext("pubDate") or "")
+                  if not t or not u.startswith("https://") or not d or now - d > MAX_AGE or d > now + 3600:
+                      continue
+                  if SKIP.search(t) or not KEEP.search(t):
+                      continue
+                  key = re.sub(r"[^a-z0-9]", "", t.lower())[:50]
+                  if key in seen:
+                      continue
+                  seen.add(key)
+                  pools.setdefault(src, []).append({"t": t, "s": src, "u": u, "d": d})
+
+          for v in pools.values():
+              v.sort(key=lambda x: -x["d"])
+          STOP = {"with", "from", "over", "after", "into", "says", "said", "will", "that", "this", "their", "about", "amid"}
+
+
+          def words(t):
+              return {w for w in re.findall(r"[a-z]{4,}", t.lower()) if w not in STOP}
+
+
+          # round-robin across outlets so no single source dominates; skip the same story twice
+          items, used = [], {}
+          for rnd in range(6):
+              for src in sorted(pools, key=lambda s: -pools[s][0]["d"]):
+                  if len(items) >= TOTAL or used.get(src, 0) >= PER_OUTLET:
+                      continue
+                  for x in pools[src][rnd:rnd + 1]:
+                      if all(len(words(x["t"]) & words(y["t"])) < 3 for y in items):
+                          items.append(x)
+                          used[src] = used.get(src, 0) + 1
+          items.sort(key=lambda x: -x["d"])
+
+          if len(items) >= 4:
+              try:
+                  old = json.load(open("news.json"))["items"]
+              except Exception:
+                  old = None
+              if old != items:
+                  json.dump({"updated": now, "items": items}, open("news.json", "w"), ensure_ascii=False, indent=1)
+                  print("wrote", len(items), "headlines from", len({i["s"] for i in items}), "outlets")
+              else:
+                  print("no change")
+          else:
+              print("too few headlines, keeping old file:", len(items))
+          PY
+
+      - name: Save news.json
+        uses: stefanzweifel/git-auto-commit-action@v5
+        with:
+          commit_message: Update news headlines
+          file_pattern: news.json
