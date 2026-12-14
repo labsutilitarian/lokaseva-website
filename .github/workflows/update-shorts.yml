@@ -29,7 +29,7 @@ jobs:
           FEED = "https://www.youtube.com/feeds/videos.xml?playlist_id=UUSHeLPQUwyEhiBtyv7wQtwY8A"
           NS = {"a": "http://www.w3.org/2005/Atom", "yt": "http://www.youtube.com/xml/schemas/2015"}
 
-          req = urllib.request.Request(FEED, headers={"User-Agent": "Mozilla/5.0 (lokaseva.com shorts updater)"})
+          req = urllib.request.Request(FEED + "&_=" + str(int(__import__("time").time())), headers={"User-Agent": "Mozilla/5.0 (lokaseva.com shorts updater)"})
           root = ET.fromstring(urllib.request.urlopen(req, timeout=30).read())
 
           def clean(s):
