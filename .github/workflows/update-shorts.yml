@@ -1,0 +1,96 @@
+name: Update Shorts
+
+# Every 3 hours, read the channel's Shorts-only feed and save the latest
+# Shorts to shorts.json. The website reads that file when someone opens it.
+on:
+  schedule:
+    - cron: "17 */3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-shorts
+  cancel-in-progress: false
+
+jobs:
+  shorts:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Read the Lok Seva Shorts feed
+        run: |
+          python3 - <<'PY'
+          import json, re, urllib.request
+          import xml.etree.ElementTree as ET
+
+          FEED = "https://www.youtube.com/feeds/videos.xml?playlist_id=UUSHeLPQUwyEhiBtyv7wQtwY8A"
+          NS = {"a": "http://www.w3.org/2005/Atom", "yt": "http://www.youtube.com/xml/schemas/2015"}
+
+          req = urllib.request.Request(FEED, headers={"User-Agent": "Mozilla/5.0 (lokaseva.com shorts updater)"})
+          root = ET.fromstring(urllib.request.urlopen(req, timeout=30).read())
+
+          def clean(s):
+              s = re.sub(r"#\S+", "", s)
+              s = "".join(ch for ch in s if not (0x1F000 <= ord(ch) <= 0x1FAFF or 0x2600 <= ord(ch) <= 0x27BF or ord(ch) in (0xFE0F, 0x200D)))
+              return re.sub(r"\s+", " ", s).strip(" |-–—")
+
+          def tag_of(title):
+              # The "| Day N" / "| Part N" label after a bar wins over words in the headline.
+              segs = title.split("|")
+              for s in reversed(segs[1:]):
+                  label = tag_from(s, title)
+                  if label != "NEW":
+                      return label
+              return tag_from(title, title)
+
+          def tag_from(text, title):
+              t = text.lower()
+              m = re.search(r"\bday\s*(\d+)", t)
+              if m:
+                  return "DAY " + m.group(1)
+              m = re.search(r"\bpart\s*(\d+)", t)
+              if m:
+                  return ("DELIMITATION · PART " if "delimit" in title.lower() else "PART ") + m.group(1)
+              if "what is lok seva" in t:
+                  return "INTRO"
+              return "NEW"
+
+          def short_title(title):
+              parts = [clean(p) for p in title.split("|")]
+              parts = [p for p in parts if p and not re.fullmatch(r"(?i)(know your constitution\s*)?(day|part)\s*\d+", p)]
+              return parts[0] if parts else clean(title)
+
+          shorts = []
+          for e in root.findall("a:entry", NS)[:12]:
+              vid = e.find("yt:videoId", NS).text
+              raw = e.find("a:title", NS).text or ""
+              shorts.append({
+                  "id": vid,
+                  "title": short_title(raw),
+                  "tag": tag_of(raw),
+                  "published": e.find("a:published", NS).text,
+              })
+
+          if not shorts:
+              raise SystemExit("Feed returned no Shorts; keeping the old list.")
+
+          old = None
+          try:
+              old = json.load(open("shorts.json", encoding="utf-8")).get("shorts")
+          except Exception:
+              pass
+          if old == shorts:
+              print("No new Shorts.")
+          else:
+              json.dump({"source": FEED, "shorts": shorts}, open("shorts.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+              print("Saved", len(shorts), "Shorts; newest:", shorts[0]["title"])
+          PY
+
+      - name: Save shorts.json
+        uses: stefanzweifel/git-auto-commit-action@v5
+        with:
+          commit_message: Update Shorts list
+          file_pattern: shorts.json
