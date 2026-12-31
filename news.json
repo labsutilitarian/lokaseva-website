@@ -1,23 +1,53 @@
 {
- "updated": 1798698881,
+ "updated": 1798703579,
  "items": [
+  {
+   "t": "LiveLaw Supreme Court Weekly Digest: November 07-25, 2026",
+   "s": "LiveLaw",
+   "u": "https://www.livelaw.in/supreme-court/supreme-court-judgments-and-orders-weekly-digest-november-2026-564475",
+   "d": 1798702804
+  },
+  {
+   "t": "Justice Satish Chandra Sharma: A short walk from the Supreme Court to the Delimitation Commission",
+   "s": "The Hindu",
+   "u": "https://www.thehindu.com/news/national/justice-satish-chandra-sharma-a-short-walk-from-the-supreme-court-to-the-delimitation-commission/article71875689.ece",
+   "d": 1798701861
+  },
+  {
+   "t": "2.5 crore books, AI-recreated Chief Ministers to feature in Keralam Assembly literary fest",
+   "s": "The Hindu",
+   "u": "https://www.thehindu.com/news/national/kerala/25-crore-books-ai-recreated-chief-ministers-to-feature-in-keralam-assembly-literary-fest/article71875706.ece",
+   "d": 1798701687
+  },
+  {
+   "t": "\"Apologise, End Chapter, Or Else...\": Himanta Sarma To Congress On Chutia Protests",
+   "s": "NDTV",
+   "u": "https://www.ndtv.com/india-news/apologise-end-chapter-or-else-himanta-biswa-sarma-to-congress-on-chutia-row-indian-youth-congress-12533830#publisher=newsstand",
+   "d": 1798701188
+  },
+  {
+   "t": "Sanjay Raut demands ban on 'Bunch of Thoughts', asks RSS-BJP to condemn Golwalkar’s remarks on Sambhaji",
+   "s": "Hindustan Times",
+   "u": "https://www.hindustantimes.com/india-news/sanjay-raut-demands-ban-on-bunch-of-thoughts-asks-rss-bjp-to-condemn-golwalkar-s-remarks-on-sambhaji-101798699532783.html",
+   "d": 1798700349
+  },
+  {
+   "t": "Why shot in chest twice after thigh hit, asks Calcutta High Court on trucker’s encounter",
+   "s": "Hindustan Times",
+   "u": "https://www.hindustantimes.com/india-news/why-shot-in-chest-twice-after-hitting-his-thigh-asks-calcutta-high-court-on-trucker-s-encounter-101798700237348.html",
+   "d": 1798700236
+  },
+  {
+   "t": "Bombay High Court grants interim relief to Excel Entertainment in 'Half' distribution dispute",
+   "s": "Bar & Bench",
+   "u": "https://www.barandbench.com/news/bombay-high-court-grants-interim-relief-to-excel-entertainment-in-half-distribution-dispute",
+   "d": 1798699330
+  },
   {
    "t": "\"Last Rites Of Democracy\": Congress Slams Centre Over Delimitation Commission",
    "s": "NDTV",
    "u": "https://www.ndtv.com/india-news/last-rites-of-democracy-congress-slams-centre-over-delimitation-commission-gyanesh-kumar-12533434#publisher=newsstand",
    "d": 1798698062
-  },
-  {
-   "t": "Thane police detain slain Shiv Sena UBT leaders' niece on hunger strike, admit her to a hospital in Mumbai",
-   "s": "Hindustan Times",
-   "u": "https://www.hindustantimes.com/india-news/thane-police-detain-slain-shiv-sena-ubt-leaders-niece-on-hunger-strike-admit-her-to-a-hospital-in-mumbai-101798696427353.html",
-   "d": 1798697390
-  },
-  {
-   "t": "Revanth Reddy vs KTR In Telangana Assembly Over Human Egg Donation Case",
-   "s": "NDTV",
-   "u": "https://www.ndtv.com/india-news/revanth-reddy-vs-ktr-in-telangana-assembly-over-human-egg-donation-case-12533597#publisher=newsstand",
-   "d": 1798697382
   },
   {
    "t": "Another Year, No Death Penalty Confirmed By Supreme Court",
@@ -26,34 +56,16 @@
    "d": 1798697049
   },
   {
-   "t": "‘Weapon to steal seats’: Opposition targets govt over Delimitation Commission, questions CEC Gyanesh Kumar's role",
-   "s": "Hindustan Times",
-   "u": "https://www.hindustantimes.com/india-news/weapon-to-steal-seats-opposition-targets-govt-over-delimitation-commission-questions-cec-gyanesh-kumars-role-101798693856934.html",
-   "d": 1798696750
+   "t": "Congress boycotts Speaker tea party, attends that hosted by Rajya Sabha Chairman",
+   "s": "Indian Express",
+   "u": "https://indianexpress.com/article/india/congress-boycotts-speaker-om-birla-tea-party-attends-that-hosted-by-rs-chair-radhakrishnan-11027646/",
+   "d": 1798675129
   },
   {
-   "t": "Tamil Nadu Moves Supreme Court Against Madras High Court Quashing Backward Class Quota For Christian Communities",
-   "s": "LiveLaw",
-   "u": "https://www.livelaw.in/top-stories/tamil-nadu-moves-supreme-court-against-madras-high-court-quashing-backward-class-quota-for-christian-communities-564458",
-   "d": 1798695312
-  },
-  {
-   "t": "Indian Presidential election to Assembly polls: Major upcoming events in 2027",
-   "s": "The Hindu",
-   "u": "https://www.thehindu.com/news/national/major-upcoming-events-in-2027-indian-presidential-election-state-assembly-census/article71803819.ece",
-   "d": 1798694928
-  },
-  {
-   "t": "Wherever you go, my shadow will follow: Shami’s estranged wife wants to contest poll against him",
-   "s": "The Hindu",
-   "u": "https://www.thehindu.com/news/national/uttar-pradesh/wherever-you-go-my-shadow-will-follow-shamis-estranged-wife-wants-to-contest-poll-against-him/article71875214.ece",
-   "d": 1798688114
-  },
-  {
-   "t": "Truck driver encounter: Calcutta High Court orders forensic examination of alleged discrepancies in post-mortem",
-   "s": "Bar & Bench",
-   "u": "https://www.barandbench.com/news/litigation/truck-driver-encounter-calcutta-high-court-orders-forensic-examination-of-alleged-discrepancies-in-post-mortem",
-   "d": 1798617135
+   "t": "Bihar women’s quota: Unfilled vacancies to go to eligible men from same category",
+   "s": "Indian Express",
+   "u": "https://indianexpress.com/article/india/bihar-government-jobs-women-quota-rule-reversal-samrat-choudhary-cabinet-11027545/",
+   "d": 1798674655
   }
  ]
 }
